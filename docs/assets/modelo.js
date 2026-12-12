@@ -7,7 +7,7 @@ export const PRUEBAS={
  'peso':{nombre:'Lanzamiento de peso',tipo:'distancia'},
  'relevo':{nombre:'Relevo mixto',tipo:'tiempo'}
 };
-export const FASES={serie:'Serie',final:'Final',unica:'Prueba única'};
+export const FASES={serie:'Serie',semifinal:'Semifinal',final:'Final',unica:'Prueba única'};
 export const ESTADOS={valido:'Válido',nulo:'Nulo',pendiente:'Pendiente',no_presentado:'No presentado',descalificado:'Descalificado',no_terminado:'No terminado'};
 const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 export function normalizarDorsal(s) {

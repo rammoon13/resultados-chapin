@@ -1,4 +1,4 @@
-import {PRUEBAS,evaluar,validarFicha} from './modelo.js';
+import {PRUEBAS,evaluar,validarFicha} from './modelo.js?v=vivo1';
 export const LIMITE_DORSALES=150;
 export const OPCIONES=[
  ['60','60 m'],['600','600 m'],['longitud','Longitud'],['triple','Triple salto'],['altura','Altura'],['peso','Peso'],['relevo','Relevo mixto']

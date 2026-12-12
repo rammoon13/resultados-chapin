@@ -1,5 +1,6 @@
-import {iniciarTabla,leerInscripciones} from './tabla.js?v=pendiente1';
-import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato} from './modelo.js';
+import {leerEnDirecto,fichaEnDirecto,escucharEnDirecto} from './en-directo.js';
+import {iniciarTabla,leerInscripciones} from './tabla.js?v=vivo1';
+import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato} from './modelo.js?v=vivo1';
 const $=id=>document.getElementById(id);
 const form=$('form'),input=$('dorsal'),results=$('results'),submit=form.querySelector('button');
 const statuses={pendiente:'Aún sin resultados',parciales:'Publicación en curso',finales:'Resultados publicados'};
@@ -16,8 +17,8 @@ async function get(path,optional=false){
  if(!r.ok||!type.includes('application/json'))throw Error('No se pudo leer '+path);
  return r.json();
 }
-async function status(){
- const v=await get('estado.json');
+async function status(live){
+ const v=live??await get('estado.json');
  if(v.schema!==1||!Object.hasOwn(statuses,v.estado))throw Error('Estado inválido');
  const dt=v.actualizado?new Date(v.actualizado):null;
  $('status').textContent=statuses[v.estado];
@@ -56,7 +57,17 @@ async function lookup(b,focus=true){
  submit.disabled=true;notice('Consultando el dorsal '+b+'…');
  if(focus)results.hidden=true;
  try{
-  const v=await status();if(seq!==generation)return;
+  const live=await leerEnDirecto();
+  const v=await status(live);if(seq!==generation)return;
+  if(live){
+   const reg=(await leerInscripciones().catch(()=>null))?.get(b);
+   if(seq!==generation)return;
+   const f=fichaEnDirecto(b,reg,live);
+   if(!f.marcas.length){results.hidden=true;notice('No hay resultados para este dorsal.');return;}
+   render(validarFicha(f,b),focus);
+   notice(live.rows.get(b)?.marcas.length?'':reg?.individuales?'Este dorsal aún no tiene marcas publicadas.':'Aún no constan las pruebas individuales de este dorsal.');
+   return;
+  }
   if(v.estado==='pendiente'){
    const reg=(await leerInscripciones().catch(()=>null))?.get(b);
    if(seq!==generation)return;
@@ -79,8 +90,9 @@ form.addEventListener('submit',e=>{
  input.removeAttribute('aria-invalid');lookup(b);
 });
 input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');if(notices.dataset.kind==='error')notice();});
-$('refresh').addEventListener('click',()=>{if(last)lookup(last,false);});
-status().catch(()=>{$('status').textContent='Estado no disponible';notice('No se pudo comprobar el estado de la publicación. Puedes volver a intentarlo con tu dorsal.','error');});
+$('refresh').addEventListener('click',async()=>{if(last){await leerEnDirecto(true);lookup(last,false);}});
+escucharEnDirecto(live=>{status(live);if(last)lookup(last,false);});
+leerEnDirecto().then(status).catch(()=>{$('status').textContent='Estado no disponible';notice('No se pudo comprobar el estado de la publicación. Puedes volver a intentarlo con tu dorsal.','error');});
 
 iniciarTabla(b=>{
  input.removeAttribute('aria-invalid');

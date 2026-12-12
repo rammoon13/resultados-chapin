@@ -1,5 +1,6 @@
-import {PRUEBAS,formato} from './modelo.js';
-import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=inscripciones1';
+import {leerEnDirecto,combinar,escucharEnDirecto} from './en-directo.js';
+import {PRUEBAS,formato} from './modelo.js?v=vivo1';
+import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=vivo1';
 import {pedirNombres} from './nombres.js';
 const colNombre={dorsal:'Dorsal',nombre:'Nombre',...Object.fromEntries(OPCIONES),equipo:'N.º de equipo',relevo:'Resultado del equipo'};
 const el=(tag,c,t)=>{const a=document.createElement(tag);if(c)a.className=c;if(t!==undefined)a.textContent=t;return a;};
@@ -17,8 +18,8 @@ export function iniciarTabla(abrir){
  const $=id=>document.getElementById(id);
  const [cat,sort,checks,head,body,cuenta,actualizar]=['categoria','orden','pruebas','cabeza','filas','cuenta','recargar'].map(id=>$('tabla-'+id));
  const visibles=new Set(OPCIONES.map(([id])=>id));
- let clasificacion={schema:1,dorsales:[]},inscripciones=new Map(),nombres=new Map(),filas=filasCompletas(),clave='dorsal',sentido='asc',error=false;
- function regenerar(){filas=filasCompletas(clasificacion,inscripciones,nombres);render();}
+ let live=null,clasificacion={schema:1,dorsales:[]},inscripciones=new Map(),nombres=new Map(),filas=filasCompletas(),clave='dorsal',sentido='asc',error=false;
+ function regenerar(){filas=filasCompletas(combinar(clasificacion,live),inscripciones,nombres);render();}
  const cols=()=>['dorsal','nombre',...OPCIONES.filter(([id])=>visibles.has(id)).flatMap(([id])=>id==='relevo'?['equipo','relevo']:[id])];
  const nombresSort=k=>k==='relevo'?'Resultado del relevo':colNombre[k];
  function updateControls(){
@@ -88,19 +89,21 @@ export function iniciarTabla(abrir){
  }
  cat.addEventListener('change',render);
  sort.addEventListener('change',()=>seleccion(sort.value,mejorSentido(sort.value)));
+ escucharEnDirecto(n=>{live=n;regenerar();});
  async function recargar(){
   actualizar.disabled=true;
   try{
    const l=Promise.allSettled([
     fetch(new URL('clasificacion.json',document.baseURI),{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Tabla no disponible');return r.json();}),
     leerInscripciones(true),
-    pedirNombres()
+    pedirNombres(),leerEnDirecto(true)
    ]);
-   const [c,i,n]=await l;
+   const [c,i,n,v]=await l;
    error=c.status!=='fulfilled'||i.status!=='fulfilled';
    if(c.status==='fulfilled')clasificacion=c.value;
    if(i.status==='fulfilled')inscripciones=i.value;
    if(n.status==='fulfilled')nombres=n.value;
+   if(v.status==='fulfilled'&&v.value)live=v.value;
    regenerar();
   }catch{error=true;render();}
   finally{actualizar.disabled=false;}
