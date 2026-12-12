@@ -9,8 +9,8 @@
   <title>Resultados · Seritium Atletismo ’26</title>
   <link rel="icon" href="assets/pista.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/tabla.css">
-  <script type="module" src="assets/app.js"></script>
+  <link rel="stylesheet" href="assets/tabla.css?v=inscripciones1">
+  <script type="module" src="assets/app.js?v=inscripciones1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -81,6 +81,7 @@
         <fieldset class="board-fields">
           <legend>Pruebas visibles</legend>
           <div id="tabla-pruebas" class="board-checks"></div>
+          <p class="board-filter-hint">Deja marcadas solo las pruebas individuales que te interesen para ver sus participantes.</p>
         </fieldset>
       </div>
       <div class="board-meta">
@@ -94,7 +95,7 @@
           <tbody id="tabla-filas"></tbody>
         </table>
       </div>
-      <p class="board-legend">— Sin dato publicado. Cuando hay varias marcas válidas, la tabla muestra la mejor; la ficha del dorsal separa series, finales e intentos.</p>
+      <p class="board-legend"><span><strong class="board-no-participa">✕</strong> No participa</span><span><strong class="board-pendiente">—</strong> Inscrito, sin marca</span><span><strong class="board-inscripcion-pendiente">?</strong> Inscripción por confirmar</span></p>
       <noscript>Activa JavaScript para ver los dorsales y ordenar la tabla.</noscript>
     </section>
   </main>

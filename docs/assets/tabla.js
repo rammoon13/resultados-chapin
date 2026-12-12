@@ -1,13 +1,24 @@
 import {PRUEBAS,formato} from './modelo.js';
-import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES} from './tabla-modelo.js';
+import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=inscripciones1';
+import {pedirNombres} from './nombres.js';
 const colNombre={dorsal:'Dorsal',nombre:'Nombre',...Object.fromEntries(OPCIONES),equipo:'N.º de equipo',relevo:'Resultado del equipo'};
 const el=(tag,c,t)=>{const a=document.createElement(tag);if(c)a.className=c;if(t!==undefined)a.textContent=t;return a;};
 const estados={nulo:'Sin marca válida',descalificado:'Descalificado',no_presentado:'No presentado',no_terminado:'No terminó'};
+let lectura;
+export function leerInscripciones(refrescar=false) {
+ if(!lectura||refrescar){
+  lectura=fetch(new URL('inscripciones.json',document.baseURI),{cache:'no-store',credentials:'omit'})
+   .then(r=>{if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Inscripciones no disponibles');return r.json();})
+   .then(mapaInscripciones).catch(e=>{lectura=undefined;throw e;});
+ }
+ return lectura;
+}
 export function iniciarTabla(abrir){
  const $=id=>document.getElementById(id);
  const [cat,sort,checks,head,body,cuenta,actualizar]=['categoria','orden','pruebas','cabeza','filas','cuenta','recargar'].map(id=>$('tabla-'+id));
  const visibles=new Set(OPCIONES.map(([id])=>id));
- let filas=filasCompletas(),clave='dorsal',sentido='asc',error=false;
+ let clasificacion={schema:1,dorsales:[]},inscripciones=new Map(),nombres=new Map(),filas=filasCompletas(),clave='dorsal',sentido='asc',error=false;
+ function regenerar(){filas=filasCompletas(clasificacion,inscripciones,nombres);render();}
  const cols=()=>['dorsal','nombre',...OPCIONES.filter(([id])=>visibles.has(id)).flatMap(([id])=>id==='relevo'?['equipo','relevo']:[id])];
  const nombresSort=k=>k==='relevo'?'Resultado del relevo':colNombre[k];
  function updateControls(){
@@ -35,7 +46,7 @@ export function iniciarTabla(abrir){
    r.append(th);
   }
   head.replaceChildren(r);
-  const selected=ordenarFilas(filas,{categoria:cat.value,clave,sentido});
+  const selected=ordenarFilas(filas,{categoria:cat.value,clave,sentido,visibles:[...visibles]});
   const f=document.createDocumentFragment();
   for(const row of selected){
    const tr=el('tr');tr.dataset.dorsal=row.dorsal;
@@ -47,17 +58,28 @@ export function iniciarTabla(abrir){
     }
     const dato=row.pruebas[c], val=c==='nombre'?row.nombre:c==='equipo'?row.equipo:dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):estados[dato?.estado]??null;
     const td=el('td',val===null?'board-blank':null,val??'—');
+    if(val===null&&Object.hasOwn(PRUEBAS,c)){
+     const estado=inscripcionPorPrueba(row,c);
+     const [glyph,description,estilo]=estado==='si'?['—','Inscrito, sin marca publicada','board-pendiente']:
+         estado==='no'?['✕','No participa','board-no-participa']:['?','Inscripción por confirmar','board-inscripcion-pendiente'];
+     const symbol=el('span',estilo,glyph);
+     symbol.setAttribute('aria-hidden','true');
+     td.append(symbol,el('span','sr-only',description));
+     td.firstChild.remove();
+     td.title=description;
+    }
     tr.append(td);
    }
    f.append(tr);
   }
   if(!selected.length){
-   const tr=el('tr'),td=el('td','board-empty','Aún no hay dorsales registrados en esta categoría.');
+   const tr=el('tr'),td=el('td','board-empty','No hay dorsales registrados con estos filtros.');
    td.colSpan=columns.length;tr.append(td);f.append(tr);
   }
   body.replaceChildren(f);
   const marcas=selected.filter(p=>Object.values(p.pruebas).some(m=>m.valor!==null)).length;
-  cuenta.textContent=selected.length+' de '+filas.length+' dorsales · '+marcas+' con marca publicada'+(error?' · No se pudo actualizar':'');
+  const sinCategoria=cat.value==='todos'?0:selected.filter(p=>p.categoria===null).length;
+  cuenta.textContent=selected.length+' de '+filas.length+' dorsales · '+marcas+' con marca publicada'+(sinCategoria?' · '+sinCategoria+' sin categoría confirmada':'')+(error?' · No se pudo actualizar':'');
  }
  for(const [id,nombre] of OPCIONES){
   const label=el('label','board-check'),box=el('input');box.type='checkbox';box.checked=true;box.value=id;
@@ -69,11 +91,19 @@ export function iniciarTabla(abrir){
  async function recargar(){
   actualizar.disabled=true;
   try{
-   const r=await fetch(new URL('clasificacion.json',document.baseURI),{cache:'no-store',credentials:'omit'});
-   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Tabla no disponible');
-   filas=filasCompletas(await r.json());error=false;
-  }catch{error=true;}
-  finally{actualizar.disabled=false;render();}
+   const l=Promise.allSettled([
+    fetch(new URL('clasificacion.json',document.baseURI),{cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Tabla no disponible');return r.json();}),
+    leerInscripciones(true),
+    pedirNombres()
+   ]);
+   const [c,i,n]=await l;
+   error=c.status!=='fulfilled'||i.status!=='fulfilled';
+   if(c.status==='fulfilled')clasificacion=c.value;
+   if(i.status==='fulfilled')inscripciones=i.value;
+   if(n.status==='fulfilled')nombres=n.value;
+   regenerar();
+  }catch{error=true;render();}
+  finally{actualizar.disabled=false;}
  }
  actualizar.addEventListener('click',recargar);
  updateControls();render();recargar();

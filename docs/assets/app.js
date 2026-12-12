@@ -1,4 +1,4 @@
-import {iniciarTabla} from './tabla.js';
+import {iniciarTabla,leerInscripciones} from './tabla.js?v=inscripciones1';
 import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato,DEMO} from './modelo.js';
 const $=id=>document.getElementById(id);
 const form=$('form'),input=$('dorsal'),results=$('results'),submit=form.querySelector('button');
@@ -61,7 +61,14 @@ async function lookup(b,focus=true){
  try{
   const v=await status();if(seq!==generation)return;
   if(v.estado==='pendiente'){
-   results.hidden=true;notice('Todavía no se han publicado las marcas. Vuelve a abrir este mismo enlace después de la jornada o cuando avise la organización.');return;
+   const reg=(await leerInscripciones().catch(()=>null))?.get(b);
+   if(seq!==generation)return;
+   if(reg){
+    const pruebas=[...(reg.individuales??[]),...(reg.relevo?['relevo']:[])];
+    if(pruebas.length)render({schema:1,dorsal:b,marcas:pruebas.map(prueba=>({prueba,fase:'unica',puesto:null,intentos:[{estado:'pendiente',numero:1,valor:null}]}))},false,focus);
+    notice(reg.individuales?'Aún no se han publicado las marcas.':'Aún no constan las pruebas individuales de este dorsal.');
+   }else{results.hidden=true;notice('Todavía no se han publicado las marcas. Vuelve a abrir este mismo enlace después de la jornada o cuando avise la organización.');}
+   return;
   }
   const f=await get('resultados/'+b+'.json',true);if(seq!==generation)return;
   if(!f){results.hidden=true;notice('Por ahora no hay resultados para el dorsal '+b+'. Revisa el número o vuelve más tarde.');return;}
