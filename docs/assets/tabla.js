@@ -60,7 +60,7 @@ export function iniciarTabla(abrir){
     const td=el('td',val===null?'board-blank':null,val??'—');
     if(val===null&&Object.hasOwn(PRUEBAS,c)){
      const estado=inscripcionPorPrueba(row,c);
-     const [glyph,description,estilo]=estado==='si'?['—','Inscrito, sin marca publicada','board-pendiente']:
+     const [glyph,description,estilo]=estado==='si'?['PENDIENTE','Inscrito, sin marca publicada','board-pendiente']:
          estado==='no'?['✕','No participa','board-no-participa']:['?','Inscripción por confirmar','board-inscripcion-pendiente'];
      const symbol=el('span',estilo,glyph);
      symbol.setAttribute('aria-hidden','true');

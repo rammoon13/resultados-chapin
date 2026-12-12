@@ -38,7 +38,7 @@ input[type=checkbox]{appearance:auto;accent-color:#ffc021;width:1em;min-width:1e
 .sr-only{position:absolute;height:1px;width:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:550px){.board-check{min-height:42px}.board-legend{font-size:.9rem}}
 .board-no-participa{color:#ff858b;font-weight:700}
-.board-pendiente{color:#f7f9ff;font-weight:700}
+.board-pendiente{display:inline-block;padding:.18em .42em;border:1px solid #6c7484;border-radius:.32rem;background:#3e4655;color:#f0f2f6;font-size:.6875rem;font-weight:700;line-height:1.25;white-space:nowrap}
 .board-inscripcion-pendiente{color:#ffcf74;font-weight:700}
 .board-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .board-legend strong{margin-right:.16rem}

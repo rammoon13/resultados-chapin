@@ -1,4 +1,4 @@
-import {iniciarTabla,leerInscripciones} from './tabla.js?v=inscripciones1';
+import {iniciarTabla,leerInscripciones} from './tabla.js?v=pendiente1';
 import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato} from './modelo.js';
 const $=id=>document.getElementById(id);
 const form=$('form'),input=$('dorsal'),results=$('results'),submit=form.querySelector('button');
