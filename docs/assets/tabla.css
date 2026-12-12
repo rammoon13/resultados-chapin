@@ -18,7 +18,7 @@ input[type=checkbox]{appearance:auto;accent-color:#ffc021;width:1em;min-width:1e
 .board-meta{display:flex;justify-content:space-between;gap:.22rem 1rem;flex-wrap:wrap;margin:.64rem 0 .37rem}
 .board-meta p{margin:0;font-size:.88rem;color:#bbcae7}
 .board-meta #tabla-cuenta{font-weight:700;color:#ffe29d}
-.board-scroll{overflow:auto;max-height:clamp(20rem,66vh,42rem);border-radius:.7rem;border:1px solid #49618c;background:#0d1e40;scrollbar-color:#6580ae #112449;overscroll-behavior:contain}
+.board-scroll{position:relative;overflow:auto;max-height:clamp(20rem,66vh,42rem);border-radius:.7rem;border:1px solid #49618c;background:#0d1e40;scrollbar-color:#6580ae #112449;overscroll-behavior:contain}
 .placings{width:100%;min-width:max-content;border-collapse:separate;border-spacing:0;font-size:.91rem;font-variant-numeric:tabular-nums}
 .placings thead th{position:sticky;z-index:2;top:0;background:#203d76;text-align:left;color:#fff4d8;border-bottom:1px solid #7789af;font-weight:700}
 .placings tr th,.placings td{padding:.52rem .55rem;white-space:nowrap;min-width:3.85rem}
