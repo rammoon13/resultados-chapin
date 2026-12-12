@@ -37,6 +37,7 @@ export function iniciarTabla(abrir){
    if(c==='nombre'||c==='categoria'){
     th.textContent=colNombre[c];
     if(c==='categoria'){th.title='Categoría de competición';th.className='board-categoria';}
+    else th.className='board-nombre';
    }
    else{
     const b=el('button','board-sort',colNombre[c]);b.type='button';b.dataset.sort=c;
@@ -59,6 +60,11 @@ export function iniciarTabla(abrir){
      const b=el('button','board-bib',row.dorsal);b.type='button';b.setAttribute('aria-label','Ver ficha del dorsal '+row.dorsal);
      b.addEventListener('click',()=>abrir(row.dorsal));th.append(b);tr.append(th);continue;
     }
+    if(c==='nombre'){
+     const td=el('td','board-nombre');
+     td.append(el('span','board-nombre-texto'+(row.nombre?'':' board-blank'),row.nombre??'—'));
+     tr.append(td);continue;
+    }
     if(c==='categoria'){
      const detalle=row.categoria==='chicos'?['M','Masculino']:row.categoria==='chicas'?['F','Femenino']:['—','Por confirmar'];
      const td=el('td','board-categoria');
@@ -68,7 +74,7 @@ export function iniciarTabla(abrir){
      td.title=detalle[1];
      tr.append(td);continue;
     }
-    const dato=row.pruebas[c], val=c==='nombre'?row.nombre:c==='equipo'?row.equipo:dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):estados[dato?.estado]??null;
+    const dato=row.pruebas[c], val=c==='equipo'?row.equipo:dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):estados[dato?.estado]??null;
     const td=el('td',val===null?'board-blank':null,val??'—');
     if(val===null&&Object.hasOwn(PRUEBAS,c)){
      const estado=inscripcionPorPrueba(row,c);
