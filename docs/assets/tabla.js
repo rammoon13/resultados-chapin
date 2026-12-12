@@ -1,7 +1,7 @@
 import {PRUEBAS,formato} from './modelo.js';
-import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=inscripciones1';
+import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=categorias1';
 import {pedirNombres} from './nombres.js';
-const colNombre={dorsal:'Dorsal',nombre:'Nombre',...Object.fromEntries(OPCIONES),equipo:'N.º de equipo',relevo:'Resultado del equipo'};
+const colNombre={dorsal:'Dorsal',nombre:'Nombre',categoria:'M/F',...Object.fromEntries(OPCIONES),equipo:'N.º de equipo',relevo:'Resultado del equipo'};
 const el=(tag,c,t)=>{const a=document.createElement(tag);if(c)a.className=c;if(t!==undefined)a.textContent=t;return a;};
 const estados={nulo:'Sin marca válida',descalificado:'Descalificado',no_presentado:'No presentado',no_terminado:'No terminó'};
 let lectura;
@@ -19,10 +19,10 @@ export function iniciarTabla(abrir){
  const visibles=new Set(OPCIONES.map(([id])=>id));
  let clasificacion={schema:1,dorsales:[]},inscripciones=new Map(),nombres=new Map(),filas=filasCompletas(),clave='dorsal',sentido='asc',error=false;
  function regenerar(){filas=filasCompletas(clasificacion,inscripciones,nombres);render();}
- const cols=()=>['dorsal','nombre',...OPCIONES.filter(([id])=>visibles.has(id)).flatMap(([id])=>id==='relevo'?['equipo','relevo']:[id])];
+ const cols=()=>['dorsal','nombre','categoria',...OPCIONES.filter(([id])=>visibles.has(id)).flatMap(([id])=>id==='relevo'?['equipo','relevo']:[id])];
  const nombresSort=k=>k==='relevo'?'Resultado del relevo':colNombre[k];
  function updateControls(){
-  sort.replaceChildren(...cols().filter(c=>c!=='nombre').map(c=>new Option(nombresSort(c),c)));
+  sort.replaceChildren(...cols().filter(c=>c!=='nombre'&&c!=='categoria').map(c=>new Option(nombresSort(c),c)));
   if(!cols().includes(clave)){clave='dorsal';sentido='asc';}
   sort.value=clave;
  }
@@ -34,7 +34,10 @@ export function iniciarTabla(abrir){
   const columns=cols(),r=el('tr');
   for(const c of columns){
    const th=el('th',c==='dorsal'?'board-dorsal':null);th.scope='col';
-   if(c==='nombre')th.textContent=colNombre[c];
+   if(c==='nombre'||c==='categoria'){
+    th.textContent=colNombre[c];
+    if(c==='categoria'){th.title='Categoría de competición';th.className='board-categoria';}
+   }
    else{
     const b=el('button','board-sort',colNombre[c]);b.type='button';b.dataset.sort=c;
     if(c===clave)th.setAttribute('aria-sort',sentido==='asc'?'ascending':'descending');
@@ -56,6 +59,15 @@ export function iniciarTabla(abrir){
      const b=el('button','board-bib',row.dorsal);b.type='button';b.setAttribute('aria-label','Ver ficha del dorsal '+row.dorsal);
      b.addEventListener('click',()=>abrir(row.dorsal));th.append(b);tr.append(th);continue;
     }
+    if(c==='categoria'){
+     const detalle=row.categoria==='chicos'?['M','Masculino']:row.categoria==='chicas'?['F','Femenino']:['—','Por confirmar'];
+     const td=el('td','board-categoria');
+     const badge=el('span',row.categoria?'board-categoria-asignada':'board-categoria-pendiente',detalle[0]);
+     badge.setAttribute('aria-hidden','true');
+     td.append(badge,el('span','sr-only',detalle[1]));
+     td.title=detalle[1];
+     tr.append(td);continue;
+    }
     const dato=row.pruebas[c], val=c==='nombre'?row.nombre:c==='equipo'?row.equipo:dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):estados[dato?.estado]??null;
     const td=el('td',val===null?'board-blank':null,val??'—');
     if(val===null&&Object.hasOwn(PRUEBAS,c)){
@@ -73,12 +85,12 @@ export function iniciarTabla(abrir){
    f.append(tr);
   }
   if(!selected.length){
-   const tr=el('tr'),td=el('td','board-empty','No hay dorsales registrados con estos filtros.');
+   const tr=el('tr'),td=el('td','board-empty',['chicos','chicas'].includes(cat.value)?'No hay dorsales con esta categoría confirmada para estos filtros.':'No hay dorsales registrados con estos filtros.');
    td.colSpan=columns.length;tr.append(td);f.append(tr);
   }
   body.replaceChildren(f);
   const marcas=selected.filter(p=>Object.values(p.pruebas).some(m=>m.valor!==null)).length;
-  const sinCategoria=cat.value==='todos'?0:selected.filter(p=>p.categoria===null).length;
+  const sinCategoria=cat.value==='todos'?selected.filter(p=>p.categoria===null).length:0;
   cuenta.textContent=selected.length+' de '+filas.length+' dorsales · '+marcas+' con marca publicada'+(sinCategoria?' · '+sinCategoria+' sin categoría confirmada':'')+(error?' · No se pudo actualizar':'');
  }
  for(const [id,nombre] of OPCIONES){

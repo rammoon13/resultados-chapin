@@ -43,3 +43,7 @@ input[type=checkbox]{appearance:auto;accent-color:#ffc021;width:1em;min-width:1e
 .board-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .board-legend strong{margin-right:.16rem}
 .board-filter-hint{margin:.5rem 0 0;color:var(--muted);font-size:.87rem}
+
+.placings .board-categoria{min-width:3.1rem;text-align:center}
+.board-categoria-asignada{display:inline-block;min-width:1.75rem;padding:.1rem .22rem;border-radius:.32rem;background:#204578;color:#f7f9ff;font-weight:700}
+.board-categoria-pendiente{color:#b4c5e0}
