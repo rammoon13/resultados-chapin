@@ -1,5 +1,5 @@
 import {iniciarTabla,leerInscripciones} from './tabla.js?v=inscripciones1';
-import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato,DEMO} from './modelo.js';
+import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato} from './modelo.js';
 const $=id=>document.getElementById(id);
 const form=$('form'),input=$('dorsal'),results=$('results'),submit=form.querySelector('button');
 const statuses={pendiente:'Aún sin resultados',parciales:'Publicación en curso',finales:'Resultados publicados'};
@@ -23,7 +23,6 @@ async function status(){
  $('status').textContent=statuses[v.estado];
  $('status').dataset.state=v.estado;
  $('status').title=dt&&!Number.isNaN(+dt)?'Última actualización: '+new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'}).format(dt):'';
- $('demo-action').hidden=v.estado!=='pendiente';
  return v;
 }
 const t=(label,tone)=>{const span=el('span','chip',label);if(tone)span.dataset.tone=tone;return span;};
@@ -45,10 +44,8 @@ function card(m){
  }
  return play;
 }
-function render(f,demo=false,focus=true){
- $('r-caption').textContent=demo?'Ejemplo ficticio · no son marcas oficiales':'Resultados del dorsal';
+function render(f,focus=true){
  $('result-title').textContent='Dorsal '+f.dorsal;
- $('refresh').hidden=demo;
  $('marks').replaceChildren(...f.marcas.map(card));
  results.hidden=false;
  if(focus)results.focus({preventScroll:true});
@@ -65,14 +62,14 @@ async function lookup(b,focus=true){
    if(seq!==generation)return;
    if(reg){
     const pruebas=[...(reg.individuales??[]),...(reg.relevo?['relevo']:[])];
-    if(pruebas.length)render({schema:1,dorsal:b,marcas:pruebas.map(prueba=>({prueba,fase:'unica',puesto:null,intentos:[{estado:'pendiente',numero:1,valor:null}]}))},false,focus);
+    if(pruebas.length)render({schema:1,dorsal:b,marcas:pruebas.map(prueba=>({prueba,fase:'unica',puesto:null,intentos:[{estado:'pendiente',numero:1,valor:null}]}))},focus);
     notice(reg.individuales?'Aún no se han publicado las marcas.':'Aún no constan las pruebas individuales de este dorsal.');
    }else{results.hidden=true;notice('Todavía no se han publicado las marcas. Vuelve a abrir este mismo enlace después de la jornada o cuando avise la organización.');}
    return;
   }
   const f=await get('resultados/'+b+'.json',true);if(seq!==generation)return;
   if(!f){results.hidden=true;notice('Por ahora no hay resultados para el dorsal '+b+'. Revisa el número o vuelve más tarde.');return;}
-  render(validarFicha(f,b),false,focus);notice(focus?'':'Resultados actualizados.');
+  render(validarFicha(f,b),focus);notice(focus?'':'Resultados actualizados.');
  }catch{if(seq===generation)notice('No hemos podido cargar las marcas. Comprueba tu conexión e inténtalo otra vez.','error');}
  finally{if(seq===generation)submit.disabled=false;}
 }
@@ -82,7 +79,6 @@ form.addEventListener('submit',e=>{
  input.removeAttribute('aria-invalid');lookup(b);
 });
 input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');if(notices.dataset.kind==='error')notice();});
-$('demo-btn').addEventListener('click',()=>{generation++;submit.disabled=false;last=null;notice();render(DEMO,true);});
 $('refresh').addEventListener('click',()=>{if(last)lookup(last,false);});
 status().catch(()=>{$('status').textContent='Estado no disponible';notice('No se pudo comprobar el estado de la publicación. Puedes volver a intentarlo con tu dorsal.','error');});
 
