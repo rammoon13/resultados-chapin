@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#08132b">
+  <meta name="description" content="Consulta por dorsal los resultados de Seritium Atletismo ’26 en Chapín.">
+  <title>Resultados · Seritium Atletismo ’26</title>
+  <link rel="icon" href="assets/pista.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/tabla.css">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell mastrow">
+      <img src="assets/pista.svg" width="36" height="36" alt="">
+      <span class="brand">Seritium <span>Atletismo ’26</span></span>
+    </div>
+  </header>
+  <main class="shell" id="contenido">
+    <section class="hero" aria-labelledby="titular">
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 640 420" preserveAspectRatio="xMaxYMid slice" fill="none">
+          <g transform="rotate(-16 440 280)" stroke="#82AFFF" stroke-opacity=".35" stroke-width="2">
+            <rect x="95" y="46" width="654" height="440" rx="211"/><rect x="123" y="74" width="598" height="384" rx="187"/>
+            <rect x="151" y="102" width="542" height="328" rx="163"/><rect x="179" y="130" width="486" height="272" rx="139"/>
+            <rect x="207" y="158" width="430" height="216" rx="107" stroke="#FFA400" stroke-opacity=".8" />
+            <rect x="235" y="186" width="374" height="160" rx="80"/>
+            <path d="M555 47V186M585 47V186" stroke="#FFF" stroke-opacity=".42" stroke-dasharray="6 6"/>
+          </g>
+          <path d="M260 123H600M382 147H620M332 321H644" stroke="url(#streak)" stroke-width="2"/>
+          <defs><linearGradient id="streak"><stop stop-color="#FFB91C" stop-opacity="0"/><stop offset=".63" stop-color="#FFB91C" stop-opacity=".85"/><stop offset="1" stop-color="#FFB91C" stop-opacity="0"/></linearGradient></defs>
+        </svg>
+      </div>
+      <p class="flag">Miniolimpiadas · 1.º ESO</p>
+      <h1 id="titular">Tus <em>resultados</em></h1>
+      <p class="lead">Encuentra tus marcas con el número de tu dorsal.</p>
+      <p class="event"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Complejo Chapín, Jerez</span><time datetime="2026-12-15">15 dic 2026</time></p>
+    </section>
+    <nav class="jump" aria-label="Accesos a resultados"><a href="#buscador">Buscar por dorsal</a><a href="#tabla-completa">Ver tabla completa</a></nav>
+    <section class="lookup" aria-labelledby="buscador">
+      <div class="formtop">
+        <h2 id="buscador">Consulta tu dorsal</h2>
+        <span class="status" id="status">Consultando estado…</span>
+      </div>
+      <form id="form" novalidate>
+        <label for="dorsal">Número de dorsal</label>
+        <div class="inputrow">
+          <input id="dorsal" name="dorsal" type="text" inputmode="numeric" pattern="[0-9]{1,3}" placeholder="Ej. 123" autocomplete="off" maxlength="3" aria-describedby="ayuda">
+          <button type="submit" class="cta"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.4 15.4 4.1 4.1"/></svg><span>Ver mis resultados</span></button>
+        </div>
+        <p id="ayuda" class="hint">Es el número grande que aparece en tu dorsal.</p>
+      </form>
+      <div class="notices" id="notices" role="status" aria-live="polite"></div>
+      <div class="demo-action" id="demo-action" hidden><button type="button" class="text-btn" id="demo-btn">Ver un ejemplo ficticio</button></div>
+      <noscript>Activa JavaScript para consultar las marcas por dorsal.</noscript>
+    </section>
+    <section id="results" class="results" aria-labelledby="result-title" tabindex="-1" hidden>
+      <div class="result-head">
+        <div><p class="eyebrow" id="r-caption">Resultados del dorsal</p><h2 id="result-title"></h2></div>
+        <button type="button" class="text-btn" id="refresh">Actualizar</button>
+      </div>
+      <div id="marks" class="marks"></div>
+    </section>
+
+    <section class="board" id="tabla-completa" aria-labelledby="tabla-titulo">
+      <div class="board-summary">
+        <div><p class="eyebrow">Miniolimpiadas · Chapín</p><h2 id="tabla-titulo">Tabla completa</h2></div>
+        <button type="button" class="text-btn" id="tabla-recargar">Actualizar tabla</button>
+      </div>
+      <p class="board-intro">Toca la cabecera de una columna para ordenar. Tócala otra vez para invertir el orden.</p>
+      <div class="board-filters">
+        <div class="board-order">
+          <div class="board-field"><label for="tabla-categoria">Categoría</label>
+            <select id="tabla-categoria"><option value="todos">Todos</option><option value="chicos">Chicos</option><option value="chicas">Chicas</option></select>
+          </div>
+          <div class="board-field"><label for="tabla-orden">Ordenar por</label><select id="tabla-orden"></select></div>
+        </div>
+        <fieldset class="board-fields">
+          <legend>Pruebas visibles</legend>
+          <div id="tabla-pruebas" class="board-checks"></div>
+        </fieldset>
+      </div>
+      <div class="board-meta">
+        <p id="tabla-cuenta" role="status" aria-live="polite"></p>
+        <p id="tabla-guia">Desliza la tabla para ver más columnas. El dorsal queda fijo.</p>
+      </div>
+      <div class="board-scroll" tabindex="0" role="region" aria-label="Tabla de marcas por dorsal" aria-describedby="tabla-guia">
+        <table class="placings">
+          <caption class="sr-only">Resultados por dorsal y prueba</caption>
+          <thead id="tabla-cabeza"></thead>
+          <tbody id="tabla-filas"></tbody>
+        </table>
+      </div>
+      <p class="board-legend">— Sin dato publicado. Cuando hay varias marcas válidas, la tabla muestra la mejor; la ficha del dorsal separa series, finales e intentos.</p>
+      <noscript>Activa JavaScript para ver los dorsales y ordenar la tabla.</noscript>
+    </section>
+  </main>
+  <footer class="shell foot"><span>IES Seritium · Miniolimpiadas 2026</span><span>Corre · Salta · Lanza</span></footer>
+</body>
+</html>
