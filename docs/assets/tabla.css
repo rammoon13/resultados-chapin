@@ -43,14 +43,3 @@ input[type=checkbox]{appearance:auto;accent-color:#ffc021;width:1em;min-width:1e
 .board-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .board-legend strong{margin-right:.16rem}
 .board-filter-hint{margin:.5rem 0 0;color:var(--muted);font-size:.87rem}
-
-.placings .board-categoria{min-width:3.1rem;text-align:center}
-.board-categoria-asignada{display:inline-block;min-width:1.75rem;padding:.1rem .22rem;border-radius:.32rem;background:#204578;color:#f7f9ff;font-weight:700}
-.board-categoria-pendiente{color:#b4c5e0}
-
-/* Dorsal, nombre y categoría se leen sin deslizar en pantallas estrechas. */
-@media(max-width:550px){
- .placings thead th.board-nombre,.placings .board-nombre{min-width:0;padding-inline:.42rem}
- .placings .board-nombre-texto{display:block;width:clamp(6.7rem,34vw,9rem);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
- .placings tr .board-categoria{padding-inline:.38rem;min-width:2.6rem}
-}

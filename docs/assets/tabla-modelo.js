@@ -44,7 +44,7 @@ export function ordenarFilas(filas,{categoria='todos',clave='dorsal',sentido='as
  const dato=f=>clave==='dorsal'?+f.dorsal:clave==='equipo'?f.equipo:f.pruebas[clave]?.valor??null;
  const pruebasVisibles=INDIVIDUALES.filter(p=>visibles.includes(p));
  const filtraPrueba=pruebasVisibles.length>0&&pruebasVisibles.length<INDIVIDUALES.length;
- return filas.filter(f=>(categoria==='todos'||(f.categoria??'pendiente')===categoria)&&
+ return filas.filter(f=>(categoria==='todos'||f.categoria===null||f.categoria===categoria)&&
   (!filtraPrueba||pruebasVisibles.some(p=>inscripcionPorPrueba(f,p)==='si'))).sort((a,b)=>{
   const x=dato(a),y=dato(b);
   if(x===null&&y!==null)return 1;
