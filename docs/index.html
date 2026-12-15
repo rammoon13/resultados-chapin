@@ -10,7 +10,9 @@
   <link rel="icon" href="assets/pista.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/tabla.css?v=pendiente1">
+  <link rel="stylesheet" href="assets/album.css?v=1">
   <script type="module" src="assets/app.js?v=vivo1"></script>
+  <script type="module" src="assets/album.js?v=1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -39,7 +41,7 @@
       <p class="lead">Encuentra tus marcas con el número de tu dorsal.</p>
       <p class="event"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1116 0z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Complejo Chapín, Jerez</span><time datetime="2026-12-15">15 dic 2026</time></p>
     </section>
-    <nav class="jump" aria-label="Accesos a resultados"><a href="#buscador">Buscar por dorsal</a><a href="#tabla-completa">Ver tabla completa</a></nav>
+    <nav class="jump" aria-label="Accesos rápidos"><a href="#buscador">Buscar por dorsal</a><a href="#tabla-completa">Ver tabla completa</a><a href="#album">Álbum</a></nav>
     <section class="lookup" aria-labelledby="buscador">
       <div class="formtop">
         <h2 id="buscador">Consulta tu dorsal</h2>
@@ -97,6 +99,28 @@
       <p class="board-legend"><span><strong class="board-no-participa">✕</strong> No participa</span><span><strong class="board-pendiente">PENDIENTE</strong> Inscrito, sin marca publicada</span><span><strong class="board-inscripcion-pendiente">?</strong> Inscripción por confirmar</span></p>
       <noscript>Activa JavaScript para ver los dorsales y ordenar la tabla.</noscript>
     </section>
+    <section class="album" id="album" aria-labelledby="album-titulo">
+      <p class="eyebrow">Miniolimpiadas · Chapín</p>
+      <h2 id="album-titulo">Álbum</h2>
+      <p class="album-intro">Fotos y vídeos de la jornada.</p>
+      <div class="album-filtros" id="album-filtros" role="group" aria-label="Filtrar el álbum" hidden>
+        <button type="button" class="text-btn" data-album-kind="all" aria-pressed="true" aria-controls="album-lista">Todo</button>
+        <button type="button" class="text-btn" data-album-kind="photo" aria-pressed="false" aria-controls="album-lista">Fotos</button>
+        <button type="button" class="text-btn" data-album-kind="video" aria-pressed="false" aria-controls="album-lista">Vídeos</button>
+      </div>
+      <p class="album-estado" id="album-estado" role="status" aria-live="polite">Cargando el álbum…</p>
+      <button type="button" class="text-btn" id="album-reintentar" hidden>Volver a cargar</button>
+      <ul class="album-lista" id="album-lista" aria-label="Archivos del álbum"></ul>
+      <noscript>Activa JavaScript para ver el álbum.</noscript>
+    </section>
+    <dialog id="album-visor" class="album-visor" aria-labelledby="album-visor-titulo">
+      <div class="album-visor-cabecera">
+        <h3 id="album-visor-titulo"></h3>
+        <button type="button" id="album-cerrar" class="text-btn" autofocus>Cerrar</button>
+      </div>
+      <div class="album-visor-medio" id="album-visor-medio"></div>
+      <p class="album-visor-error" id="album-visor-error" role="status" hidden></p>
+    </dialog>
   </main>
   <footer class="shell foot"><span>IES Seritium · Miniolimpiadas 2026</span><span>Corre · Salta · Lanza</span></footer>
 </body>
