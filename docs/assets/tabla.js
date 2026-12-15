@@ -1,6 +1,6 @@
-import {leerEnDirecto,combinar,escucharEnDirecto} from './en-directo.js';
-import {PRUEBAS,formato} from './modelo.js?v=vivo1';
-import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=vivo1';
+import {leerEnDirecto,combinar,escucharEnDirecto} from './en-directo.js?v=oficial1';
+import {PRUEBAS,formato,medal} from './modelo.js?v=oficial1';
+import {filasCompletas,ordenarFilas,mejorSentido,OPCIONES,mapaInscripciones,inscripcionPorPrueba} from './tabla-modelo.js?v=oficial1';
 import {pedirNombres} from './nombres.js';
 const colNombre={dorsal:'Dorsal',nombre:'Nombre',...Object.fromEntries(OPCIONES),equipo:'N.º de equipo',relevo:'Resultado del equipo'};
 const el=(tag,c,t)=>{const a=document.createElement(tag);if(c)a.className=c;if(t!==undefined)a.textContent=t;return a;};
@@ -55,12 +55,18 @@ export function iniciarTabla(abrir){
     if(c==='dorsal'){
      const th=el('th','board-dorsal');th.scope='row';
      const b=el('button','board-bib',row.dorsal);b.type='button';b.setAttribute('aria-label','Ver ficha del dorsal '+row.dorsal);
-     b.addEventListener('click',()=>abrir(row.dorsal));th.append(b);tr.append(th);continue;
+     b.addEventListener('click',()=>abrir(row.dorsal));th.append(b);if(row.noParticipo)th.append(el('span','board-ausente','No participó'));tr.append(th);continue;
     }
-    const dato=row.pruebas[c], val=c==='nombre'?row.nombre:c==='equipo'?row.equipo:dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):estados[dato?.estado]??null;
+    const dato=row.pruebas[c], val=c==='nombre'?row.nombre:c==='equipo'?(row.noParticipo||row.relevoOficial===false?null:row.equipoNombre??row.equipo):dato?.valor!=null?formato(dato.valor,PRUEBAS[c].tipo):dato?.sinMarcaRegistrada?'Sin marca registrada':estados[dato?.estado]??null;
     const td=el('td',val===null?'board-blank':null,val??'—');
-    if(val===null&&Object.hasOwn(PRUEBAS,c)){
-     const estado=inscripcionPorPrueba(row,c);
+    const premio=dato?.valor!=null&&medal(dato.puesto);
+    if(premio){
+     const marco=el('span','medal-frame',val);marco.dataset.medal=premio;marco.title='Puesto oficial '+dato.puesto;
+     marco.append(el('span','sr-only',', puesto oficial '+dato.puesto));
+     td.replaceChildren(marco);
+    }
+    if(val===null&&(Object.hasOwn(PRUEBAS,c)||c==='equipo'&&(row.noParticipo||row.relevoOficial===false))){
+     const estado=inscripcionPorPrueba(row,c==='equipo'?'relevo':c);
      const [glyph,description,estilo]=estado==='si'?['PENDIENTE','Inscrito, sin marca publicada','board-pendiente']:
          estado==='no'?['✕','No participa','board-no-participa']:['?','Inscripción por confirmar','board-inscripcion-pendiente'];
      const symbol=el('span',estilo,glyph);

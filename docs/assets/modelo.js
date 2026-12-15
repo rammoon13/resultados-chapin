@@ -24,6 +24,7 @@ export function evaluar(registro) {
  for(const estado of ['descalificado','no_terminado','no_presentado'])if(registro.intentos.some(x=>x.estado===estado))return {valor:null,estado};
  return {valor:null,estado:'nulo'};
 }
+export const medal = puesto => ({1:'oro',2:'plata',3:'bronce'}[puesto]??null);
 export function formato(valor,tipo) {
  if(tipo==='distancia')return (valor/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';
  const cs=valor%100,seg=Math.floor(valor/100)%60,min=Math.floor(valor/6000);
@@ -32,7 +33,7 @@ export function formato(valor,tipo) {
 export function validarFicha(f,b) {
  if(!f||f.schema!==1||f.dorsal!==b||!Array.isArray(f.marcas)||!f.marcas.length)throw Error('Ficha inválida');
  for(const m of f.marcas){
-  if(!Object.hasOwn(PRUEBAS,m.prueba)||!Object.hasOwn(FASES,m.fase)||!Array.isArray(m.intentos)||!m.intentos.length||!(m.puesto===null||integer(m.puesto,1,999)))throw Error('Prueba inválida');
+  if(!Object.hasOwn(PRUEBAS,m.prueba)||!Object.hasOwn(FASES,m.fase)||!Array.isArray(m.intentos)||!m.intentos.length||!(m.puesto===null||integer(m.puesto,1,999))||('sinMarcaRegistrada' in m&&typeof m.sinMarcaRegistrada!=='boolean'))throw Error('Prueba inválida');
   for(const a of m.intentos){
    if(!integer(a.numero,1,50)||!Object.hasOwn(ESTADOS,a.estado)||!(a.estado==='valido'?integer(a.valor,1,9999999):a.valor===null))throw Error('Marca inválida');
   }

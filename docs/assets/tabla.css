@@ -43,3 +43,4 @@ input[type=checkbox]{appearance:auto;accent-color:#ffc021;width:1em;min-width:1e
 .board-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .board-legend strong{margin-right:.16rem}
 .board-filter-hint{margin:.5rem 0 0;color:var(--muted);font-size:.87rem}
+.board-ausente{display:block;color:#c3d2ee;font-size:.73rem;line-height:1;padding-bottom:.18rem}

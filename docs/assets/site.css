@@ -71,3 +71,8 @@ summary{cursor:pointer;min-height:32px;color:#dfebff;font-size:.9rem;font-weight
 
 @font-face{font-family:Barlow;src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+.medal-frame{display:inline-block;padding:.12em .36em;border:2px solid currentColor;border-radius:.42rem;line-height:1.16;font-variant-numeric:tabular-nums;white-space:nowrap}
+.medal-frame[data-medal="oro"]{color:#ffdc66}
+.medal-frame[data-medal="plata"]{color:#d8e5f7}
+.medal-frame[data-medal="bronce"]{color:#f4ae81}
+.no-participo-individual{margin:.35rem 0;color:var(--muted)}

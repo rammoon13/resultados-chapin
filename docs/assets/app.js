@@ -1,6 +1,6 @@
-import {leerEnDirecto,fichaEnDirecto,escucharEnDirecto} from './en-directo.js';
-import {iniciarTabla,leerInscripciones} from './tabla.js?v=vivo1';
-import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato} from './modelo.js?v=vivo1';
+import {leerEnDirecto,fichaEnDirecto,escucharEnDirecto} from './en-directo.js?v=oficial1';
+import {iniciarTabla,leerInscripciones} from './tabla.js?v=oficial1';
+import {PRUEBAS,FASES,ESTADOS,normalizarDorsal,validarFicha,evaluar,formato,medal} from './modelo.js?v=oficial1';
 const $=id=>document.getElementById(id);
 const form=$('form'),input=$('dorsal'),results=$('results'),submit=form.querySelector('button');
 const statuses={pendiente:'Aún sin resultados',parciales:'Publicación en curso',finales:'Resultados publicados'};
@@ -28,14 +28,17 @@ async function status(live){
 }
 const t=(label,tone)=>{const span=el('span','chip',label);if(tone)span.dataset.tone=tone;return span;};
 const resumenEstado={pendiente:'Pendiente de publicar',nulo:'Sin marca válida',no_presentado:'No presentado',descalificado:'Descalificado',no_terminado:'No terminó'};
-function card(m){
+function card(m,equipo){
  const p=PRUEBAS[m.prueba], e=evaluar(m), play=el('article','mark');
  const top=el('div','mark-top');
  top.append(el('h3',null,p.nombre),t(m.prueba==='relevo'?'Por equipo':m.fase!=='unica'?FASES[m.fase]:p.tipo==='tiempo'?'Tiempo':'Marca'));
- const value=e.valor===null?resumenEstado[e.estado]:formato(e.valor,p.tipo);
- play.append(top,el('strong',e.valor===null?'no-mark':null,value));
+ const value=e.valor===null?(m.sinMarcaRegistrada?'Sin marca registrada':resumenEstado[e.estado]):formato(e.valor,p.tipo);
+ const marca=el('strong',e.valor===null?'no-mark':null), premio=e.valor!==null&&medal(m.puesto);
+ if(premio){const marco=el('span','medal-frame',value);marco.dataset.medal=premio;marca.append(marco);}
+ else marca.textContent=value;
+ play.append(top,marca);
  if(m.puesto!==null&&e.valor!==null)play.append(t('Puesto '+m.puesto,'good'));
- if(m.prueba==='relevo')play.append(el('p','small','Marca compartida por el equipo.'));
+ if(m.prueba==='relevo')play.append(el('p','small',equipo?'Marca compartida por '+equipo+'.':'Marca compartida por el equipo.'));
  else if(p.tipo==='distancia'&&e.valor!==null)play.append(el('p','small','Mejor intento válido'));
  if(m.prueba!=='relevo'&&(p.tipo==='distancia'||m.intentos.length>1)&&!m.intentos.every(a=>a.estado==='pendiente')){
   const dt=el('details');dt.append(el('summary',null,'Ver intentos'));
@@ -47,7 +50,7 @@ function card(m){
 }
 function render(f,focus=true){
  $('result-title').textContent='Dorsal '+f.dorsal;
- $('marks').replaceChildren(...f.marcas.map(card));
+ $('marks').replaceChildren(...(f.noParticipo?[el('p','no-participo-individual','No participó')]:f.marcas.map(m=>card(m,f.equipoNombre))));
  results.hidden=false;
  if(focus)results.focus({preventScroll:true});
  if(focus)results.scrollIntoView({block:'start'});
@@ -63,6 +66,7 @@ async function lookup(b,focus=true){
    const reg=(await leerInscripciones().catch(()=>null))?.get(b);
    if(seq!==generation)return;
    const f=fichaEnDirecto(b,reg,live);
+   if(f.noParticipo){render(f,focus);notice();return;}
    if(!f.marcas.length){results.hidden=true;notice('No hay resultados para este dorsal.');return;}
    render(validarFicha(f,b),focus);
    notice(live.rows.get(b)?.marcas.length?'':reg?.individuales?'Este dorsal aún no tiene marcas publicadas.':'Aún no constan las pruebas individuales de este dorsal.');

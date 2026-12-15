@@ -1,4 +1,4 @@
-import {PRUEBAS,evaluar,validarFicha} from './modelo.js?v=vivo1';
+import {PRUEBAS,evaluar,validarFicha} from './modelo.js?v=oficial1';
 export const LIMITE_DORSALES=150;
 export const OPCIONES=[
  ['60','60 m'],['600','600 m'],['longitud','Longitud'],['triple','Triple salto'],['altura','Altura'],['peso','Peso'],['relevo','Relevo mixto']
@@ -17,7 +17,8 @@ export function mapaInscripciones(datos={schema:1,dorsales:[],relevoTodos:false}
 }
 export function inscripcionPorPrueba(f,prueba){
  if(Object.hasOwn(f.pruebas,prueba))return 'si';
- if(prueba==='relevo')return f.inscripcion?.relevo?'si':'pendiente';
+ if(f.noParticipo)return 'no';
+ if(prueba==='relevo')return f.relevoOficial===false?'no':f.relevoOficial===true||f.inscripcion?.relevo?'si':'pendiente';
  if(!f.inscripcion?.individuales)return 'pendiente';
  return f.inscripcion.individuales.includes(prueba)?'si':'no';
 }
@@ -29,15 +30,20 @@ export function filasCompletas(datos={schema:1,dorsales:[]},inscripciones=new Ma
   if(x.marcas.length)validarFicha({schema:1,dorsal:x.dorsal,marcas:x.marcas},x.dorsal);
   const pruebas={};
   for(const m of x.marcas){
-   const marca=evaluar(m),anterior=pruebas[m.prueba];
+   const marca={...evaluar(m),puesto:m.puesto,sinMarcaRegistrada:m.sinMarcaRegistrada===true},anterior=pruebas[m.prueba];
    if(!anterior||
       (marca.valor!==null&&(anterior.valor===null||(PRUEBAS[m.prueba].tipo==='tiempo'?marca.valor<anterior.valor:marca.valor>anterior.valor)))||
       (marca.valor===null&&anterior.valor===null&&anterior.estado==='pendiente'&&marca.estado!=='pendiente'))pruebas[m.prueba]=marca;
   }
-  vistos.set(x.dorsal,{dorsal:x.dorsal,nombre:null,categoria:x.categoria,equipo:x.equipo,pruebas});
+  vistos.set(x.dorsal,{dorsal:x.dorsal,nombre:null,categoria:x.categoria,equipo:x.equipo,equipoNombre:x.equipoNombre??null,
+   noParticipo:x.noParticipo===true,individualesOficiales:x.pruebas,relevoOficial:x.relevo,pruebas});
  }
- return DORSALES.map(d=>({...vistos.get(d)??{dorsal:d,categoria:null,equipo:null,pruebas:{}},
-  nombre:nombres.get(d)??null,inscripcion:inscripciones.get(d)??null}));
+ return DORSALES.map(d=>{
+  const fila=vistos.get(d)??{dorsal:d,categoria:null,equipo:null,pruebas:{}}, registro=inscripciones.get(d);
+  return {...fila,nombre:nombres.get(d)??null,inscripcion:registro||Array.isArray(fila.individualesOficiales)||typeof fila.relevoOficial==='boolean'?{
+   individuales:fila.individualesOficiales??registro?.individuales??null,relevo:fila.relevoOficial??registro?.relevo
+  }:null};
+ });
 }
 export function ordenarFilas(filas,{categoria='todos',clave='dorsal',sentido='asc',visibles=INDIVIDUALES}={}){
  const orden=sentido==='desc'?-1:1;
