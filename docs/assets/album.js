@@ -18,8 +18,7 @@ export function parseAlbum(payload) {
     if (!row || typeof row.id !== 'string' || !row.id || row.id.length > 180 || used.has(row.id)) continue;
     const kind = row.kind, url = mediaURL(row.url);
     if (!url || (kind !== 'photo' && kind !== 'video')) continue;
-    const title = typeof row.title === 'string' ? row.title.trim().slice(0, 160) : '';
-    items.push({id: row.id, kind, url, title: title || (kind === 'photo' ? 'Foto de la jornada' : 'Vídeo de la jornada'), poster: mediaURL(row.poster)});
+    items.push({id: row.id, kind, url, poster: mediaURL(row.poster)});
     used.add(row.id);
   }
   if (payload.items.length && !items.length) throw new TypeError('Índice del álbum no válido');
@@ -46,7 +45,7 @@ function mountAlbum(doc) {
   const album = byId('album');
   if (!album) return;
   const filters = byId('album-filtros'), list = byId('album-lista'), status = byId('album-estado'), retry = byId('album-reintentar');
-  const dialog = byId('album-visor'), heading = byId('album-visor-titulo'), viewer = byId('album-visor-medio');
+  const dialog = byId('album-visor'), viewer = byId('album-visor-medio');
   const close = byId('album-cerrar'), mediaError = byId('album-visor-error');
   let kind = 'all', items = [], opener, observer;
 
@@ -60,17 +59,16 @@ function mountAlbum(doc) {
   function show(item, button) {
     if (dialog.open) return;
     opener = button;
-    heading.textContent = item.title;
     mediaError.hidden = true;
     const media = element(item.kind === 'photo' ? 'img' : 'video');
     if (item.kind === 'photo') {
-      media.alt = item.title;
+      media.alt = 'Foto de la jornada';
       media.referrerPolicy = 'no-referrer';
     } else {
       media.controls = true;
       media.playsInline = true;
       media.preload = 'metadata';
-      media.setAttribute('aria-label', item.title);
+      media.setAttribute('aria-label', 'Vídeo de la jornada');
       if (item.poster) media.poster = item.poster;
     }
     media.addEventListener('error', () => {
@@ -87,7 +85,7 @@ function mountAlbum(doc) {
   function thumbnail(item) {
     const frame = element('span', 'album-miniatura');
     frame.setAttribute('aria-hidden', 'true');
-    const fallback = element('span', 'album-miniatura-fondo', item.kind === 'photo' ? 'Foto' : 'Vídeo');
+    const fallback = element('span', 'album-miniatura-fondo');
     frame.append(fallback);
     if (item.kind === 'photo' || item.poster) {
       const photo = element('img');
@@ -124,14 +122,13 @@ function mountAlbum(doc) {
           observer?.unobserve(target);
         }
       }, {rootMargin: '100px'}) : null;
-    list.replaceChildren(...shown.map(item => {
+    list.replaceChildren(...shown.map((item, index) => {
       const li = element('li');
       const button = element('button', 'album-tarjeta');
       button.type = 'button';
       button.setAttribute('aria-haspopup', 'dialog');
-      const caption = element('span', 'album-tarjeta-titulo', item.title);
-      const description = element('span', 'sr-only', item.kind === 'photo' ? 'Abrir foto: ' : 'Abrir vídeo: ');
-      button.append(thumbnail(item), description, caption);
+      button.setAttribute('aria-label', (item.kind === 'photo' ? 'Abrir foto ' : 'Abrir vídeo ') + (index + 1));
+      button.append(thumbnail(item));
       button.addEventListener('click', () => show(item, button));
       li.append(button);
       return li;
