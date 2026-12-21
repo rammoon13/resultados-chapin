@@ -47,7 +47,8 @@ function mountAlbum(doc) {
   const filters = byId('album-filtros'), list = byId('album-lista'), status = byId('album-estado'), retry = byId('album-reintentar');
   const dialog = byId('album-visor'), viewer = byId('album-visor-medio');
   const close = byId('album-cerrar'), mediaError = byId('album-visor-error');
-  let kind = 'all', items = [], opener, observer;
+  const prev = byId('album-anterior'), next = byId('album-siguiente'), position = byId('album-posicion');
+  let kind = 'all', items = [], opener, observer, sequence = [], current = -1;
 
   function element(tag, style = '', contents = '') {
     const node = doc.createElement(tag);
@@ -56,10 +57,41 @@ function mountAlbum(doc) {
     return node;
   }
 
-  function show(item, button) {
+  function clearViewer() {
+    const video = viewer.querySelector('video');
+    viewer.replaceChildren();
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+  }
+
+  function show(sequenceItems, index, button) {
     if (dialog.open) return;
     opener = button;
+    sequence = sequenceItems;
+    current = index;
+    dialog.showModal();
+    showCurrent();
+    close.focus();
+  }
+
+  function move(step) {
+    const index = current + step;
+    if (!dialog.open || index < 0 || index >= sequence.length) return;
+    current = index;
+    showCurrent();
+  }
+
+  function showCurrent() {
+    const item = sequence[current];
+    clearViewer();
     mediaError.hidden = true;
+    position.textContent = (current + 1) + ' / ' + sequence.length;
+    prev.hidden = next.hidden = sequence.length < 2;
+    prev.setAttribute('aria-disabled', String(current === 0));
+    next.setAttribute('aria-disabled', String(current === sequence.length - 1));
     const media = element(item.kind === 'photo' ? 'img' : 'video');
     if (item.kind === 'photo') {
       media.alt = 'Foto de la jornada';
@@ -77,9 +109,7 @@ function mountAlbum(doc) {
       mediaError.hidden = false;
     });
     viewer.replaceChildren(media);
-    dialog.showModal();
     media.src = item.url;
-    close.focus();
   }
 
   function thumbnail(item) {
@@ -129,7 +159,7 @@ function mountAlbum(doc) {
       button.setAttribute('aria-haspopup', 'dialog');
       button.setAttribute('aria-label', (item.kind === 'photo' ? 'Abrir foto ' : 'Abrir vídeo ') + (index + 1));
       button.append(thumbnail(item));
-      button.addEventListener('click', () => show(item, button));
+      button.addEventListener('click', () => show(shown, index, button));
       li.append(button);
       return li;
     }));
@@ -145,16 +175,21 @@ function mountAlbum(doc) {
   }
 
   close.addEventListener('click', () => dialog.close());
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  dialog.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.target.closest?.('video, input, select, textarea')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+  });
   dialog.addEventListener('close', () => {
-    const video = viewer.querySelector('video');
-    if (video) {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    }
-    viewer.replaceChildren();
+    clearViewer();
     if (opener?.isConnected) opener.focus();
     opener = null;
+    sequence = [];
+    current = -1;
   });
   filters.addEventListener('click', event => {
     const button = event.target.closest('button[data-album-kind]');

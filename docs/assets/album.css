@@ -23,3 +23,13 @@
   .album-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
   .album-visor { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 }
+
+.album-visor-cabecera { align-items: center; justify-content: space-between; }
+.album-posicion { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.album-visor-escena { position: relative; display: flex; flex: 1; min-height: 0; }
+.album-navegar { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: clamp(2.75rem, 6vw, 3.2rem); height: clamp(2.75rem, 6vw, 3.2rem); padding: 0; border: 1px solid #b9c9e6; border-radius: 50%; color: #fff; background: #08132bed; font-size: 2rem; line-height: 1; }
+.album-navegar[hidden] { display: none; }
+.album-anterior { left: .4rem; }
+.album-siguiente { right: .4rem; }
+.album-navegar[aria-disabled="true"] { opacity: .4; cursor: default; }
+.album-navegar[aria-disabled="false"]:hover, .album-navegar:focus-visible { border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 2px; }
